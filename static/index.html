@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CogniVault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        fontSize: {
+          'xs':  ['18px', { lineHeight: '26px' }],
+          'sm':  ['21px', { lineHeight: '30px' }],
+          'base':['24px', { lineHeight: '36px' }],
+          'lg':  ['27px', { lineHeight: '38px' }],
+          'xl':  ['30px', { lineHeight: '40px' }],
+          '2xl': ['36px', { lineHeight: '44px' }],
+          '3xl': ['45px', { lineHeight: '52px' }],
+          '4xl': ['54px', { lineHeight: '60px' }],
+          '5xl': ['72px', { lineHeight: '1' }],
+        },
+        extend: {
+          colors: {
+            'primary': '#0a0a0a',
+            'secondary': '#111111',
+            'tertiary': '#181818',
+            'cv-hover': '#1e1e1e',
+            'cv-active': '#252525',
+            'cv-border': '#2a2a2a',
+            'cv-border-light': '#333333',
+            'cv-text': '#e8e8e8',
+            'cv-text-secondary': '#a0a0a0',
+            'cv-muted': '#666666',
+            'accent': '#e07a2f',
+            'accent-hover': '#c96a22',
+            'accent-subtle': 'rgba(224,122,47,0.1)',
+            'accent-border': 'rgba(224,122,47,0.25)',
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #444; }
+    * { scrollbar-width: thin; scrollbar-color: #333 transparent; }
+
+    /* Textarea auto-resize */
+    textarea { field-sizing: content; }
+
+    /* Prose — markdown content */
+    .prose a { color: #e07a2f; text-decoration: underline; text-underline-offset: 2px; }
+    .prose a:hover { opacity: 0.8; }
+    .prose code { background: #181818; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; color: #ddd; font-family: 'JetBrains Mono', monospace; }
+    .prose pre { margin: 12px 0; }
+    .prose pre code { background: none; padding: 0; border-radius: 0; font-size: 0.85em; }
+    .prose table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    .prose th, .prose td { border: 1px solid #2a2a2a; padding: 10px 14px; text-align: left; font-size: 23px; }
+    .prose th { background: #181818; font-weight: 500; }
+    .prose blockquote { border-left: 3px solid #e07a2f; padding-left: 16px; color: #a0a0a0; margin: 12px 0; }
+    .prose h1, .prose h2, .prose h3 { color: #e8e8e8; font-weight: 600; }
+    .prose h1 { font-size: 1.4em; margin: 16px 0 8px; }
+    .prose h2 { font-size: 1.2em; margin: 14px 0 6px; }
+    .prose h3 { font-size: 1.05em; margin: 12px 0 4px; }
+    .prose p { margin: 8px 0; }
+    .prose ul, .prose ol { padding-left: 24px; margin: 8px 0; }
+    .prose li { margin: 4px 0; }
+    .prose li > p { margin: 2px 0; }
+
+    /* Confidence badges */
+    .confidence-high { color: #4ade80; font-weight: 500; }
+    .confidence-medium { color: #facc15; font-weight: 500; }
+    .confidence-low { color: #f87171; font-weight: 500; }
+
+    /* Thinking animations */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes emojiBounce {
+      0%, 100% { transform: scale(1); }
+      50%  { transform: scale(1.25) rotate(5deg); }
+    }
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.2; }
+      40% { opacity: 1; }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0); }
+      to   { opacity: 0; transform: translateY(-6px); }
+    }
+    @keyframes msgFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .thinking-line { animation: fadeSlideIn 0.4s ease-out both; }
+    .thinking-emoji { display: inline-block; animation: emojiBounce 1s ease-in-out infinite; }
+    .thinking-dots span { animation: dotPulse 1.4s ease-in-out infinite; font-weight: 700; font-size: 1.1em; }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+    .thinking-shimmer {
+      background: linear-gradient(90deg, #e8e8e8 0%, #e07a2f 40%, #f5a623 60%, #e8e8e8 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 2s linear infinite;
+    }
+    .thinking-done .thinking-emoji { animation: none; }
+    .thinking-done .thinking-dots { display: none; }
+    .thinking-fade-out { animation: fadeOut 0.4s ease-out forwards; }
+    .msg-enter { animation: msgFadeIn 0.25s ease-out; }
+
+    /* Line clamp */
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="bg-primary text-cv-text font-sans h-screen flex flex-col overflow-hidden antialiased">
+
+  <!-- Header -->
+  <header class="h-16 bg-secondary border-b border-cv-border flex items-center justify-between px-5 md:px-8 shrink-0 z-30">
+    <div class="flex items-center gap-3.5">
+      <button id="sidebar-toggle" class="md:hidden p-1.5 rounded-lg hover:bg-cv-hover transition-colors text-cv-text-secondary" aria-label="Menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div class="w-9 h-9 bg-accent rounded-lg flex items-center justify-center shrink-0">
+        <span class="text-white font-bold text-sm">CV</span>
+      </div>
+      <span class="font-semibold text-lg text-cv-text">CogniVault</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="status-indicator" class="text-sm text-cv-muted hidden sm:inline">Ready</span>
+      <span id="session-cost" class="text-sm text-emerald-400 font-mono hidden">$0.000000</span>
+      <button id="toggle-billing" class="text-sm text-cv-text-secondary hover:text-cv-text px-4 py-2 border border-cv-border rounded-lg hover:bg-cv-hover transition-colors">Billing</button>
+      <button id="toggle-providers" class="text-sm text-cv-text-secondary hover:text-cv-text px-4 py-2 border border-cv-border rounded-lg hover:bg-cv-hover transition-colors">Providers</button>
+    </div>
+  </header>
+
+  <!-- Layout -->
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <!-- Sidebar overlay (mobile) -->
+    <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/60 z-[35] md:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-80 lg:w-[320px] bg-secondary border-r border-cv-border flex flex-col shrink-0 h-[calc(100vh-4rem)] transition-transform duration-200 ease-out z-40
+                                fixed md:relative -translate-x-full md:translate-x-0 top-16 md:top-0 left-0 bottom-0">
+
+      <!-- New Chat + Search -->
+      <div class="p-5 border-b border-cv-border">
+        <button id="new-chat-btn" class="w-full bg-accent hover:bg-accent-hover text-white text-[23px] font-medium py-3 rounded-lg transition-colors active:scale-[0.98]">
+          + New Chat
+        </button>
+        <input id="search-input" type="text" placeholder="Search chats..."
+               class="mt-3 w-full bg-primary border border-cv-border rounded-lg px-4 py-2.5 text-[23px] text-cv-text placeholder-cv-muted focus:outline-none focus:border-accent-border transition-colors">
+        <div id="search-results" class="hidden mt-2 max-h-[240px] overflow-y-auto bg-tertiary border border-cv-border rounded-lg p-1.5"></div>
+      </div>
+
+      <!-- Projects -->
+      <div class="p-5 border-b border-cv-border">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs text-cv-muted uppercase tracking-[1.5px] font-semibold">Projects</span>
+          <button id="new-project-btn" class="text-sm text-accent hover:text-accent-hover font-medium transition-colors">+ New</button>
+        </div>
+        <div id="project-list" class="space-y-1 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <!-- Threads -->
+      <div class="flex-1 p-5 overflow-y-auto min-h-0">
+        <span class="text-xs text-cv-muted uppercase tracking-[1.5px] font-semibold">Chats</span>
+        <div id="thread-list" class="mt-3 space-y-1"></div>
+      </div>
+    </aside>
+
+    <!-- Main Chat -->
+    <main class="flex-1 flex flex-col min-w-0">
+      <!-- Messages -->
+      <div id="messages" class="flex-1 overflow-y-auto scroll-smooth">
+        <div id="welcome" class="text-center py-32 sm:py-40 px-6">
+          <div class="w-16 h-16 bg-accent-subtle border border-accent-border rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <span class="text-accent font-bold text-2xl">CV</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-semibold text-cv-text mb-3">Welcome to CogniVault</h2>
+          <p class="text-base text-cv-muted max-w-lg mx-auto leading-relaxed">Multi-provider AI orchestration with evidence-driven accuracy. Create a project to get started.</p>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="shrink-0 px-5 sm:px-8 pt-3 pb-6">
+        <div class="max-w-4xl mx-auto">
+          <div id="file-preview" class="hidden mb-2 flex flex-wrap gap-2"></div>
+          <div class="bg-secondary border border-cv-border rounded-2xl transition-colors focus-within:border-accent-border/60 shadow-lg shadow-black/20">
+            <div class="flex items-end gap-2 p-2">
+              <label class="cursor-pointer p-3 hover:bg-cv-hover rounded-xl transition-colors shrink-0 self-end" title="Attach files">
+                <input type="file" id="file-input" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt" class="hidden">
+                <svg class="w-6 h-6 text-cv-muted hover:text-cv-text-secondary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+                </svg>
+              </label>
+              <textarea id="message-input"
+                        class="flex-1 bg-transparent text-cv-text placeholder-cv-muted resize-none focus:outline-none text-base leading-relaxed py-3 px-2 min-h-[28px] max-h-[200px]"
+                        placeholder="Ask CogniVault anything..." rows="1"></textarea>
+              <button id="send-btn"
+                      class="bg-accent hover:bg-accent-hover text-white p-3 rounded-xl transition-all disabled:opacity-30 disabled:cursor-not-allowed shrink-0 self-end active:scale-95"
+                      title="Send">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 px-4 pb-2.5 pt-2 border-t border-cv-border/50">
+              <span class="text-sm text-cv-muted">Memory:</span>
+              <select id="memory-mode" class="bg-transparent text-sm text-cv-text-secondary focus:outline-none cursor-pointer hover:text-cv-text transition-colors">
+                <option value="project_only" class="bg-secondary">Project Only</option>
+                <option value="user_global" class="bg-secondary">All Projects</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-center text-sm text-cv-muted mt-2.5">CogniVault queries multiple AI providers and refines with evidence.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Provider Panel (right) -->
+    <aside id="provider-panel" class="hidden w-96 lg:w-[420px] bg-secondary border-l border-cv-border overflow-y-auto shrink-0">
+      <div class="p-6">
+        <h3 class="text-base font-semibold text-cv-text mb-4">Providers</h3>
+        <div id="message-cost-bar" class="hidden bg-primary border border-cv-border rounded-xl p-4 mb-4 flex items-center justify-between">
+          <span class="text-xs text-cv-muted uppercase tracking-wider">Message Cost</span>
+          <span id="message-cost-value" class="text-base text-emerald-400 font-mono">$0.000000</span>
+        </div>
+        <div id="provider-cards" class="space-y-3"></div>
+        <h3 class="text-base font-semibold text-cv-text mt-6 mb-3">Evidence</h3>
+        <div id="evidence-panel" class="space-y-2"></div>
+      </div>
+    </aside>
+
+    <!-- All Responses Modal -->
+    <div id="responses-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6">
+      <div class="bg-secondary border border-cv-border rounded-2xl w-full max-w-[750px] max-h-[85vh] overflow-y-auto shadow-2xl shadow-black/40">
+        <div class="p-7 sm:p-9">
+          <div class="flex items-center justify-between mb-7">
+            <h2 class="text-2xl font-semibold text-cv-text">All Provider Responses</h2>
+            <button id="close-responses" class="text-cv-muted hover:text-cv-text p-2 rounded-lg hover:bg-cv-hover transition-colors text-2xl leading-none">&times;</button>
+          </div>
+          <div id="responses-content" class="space-y-5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Billing Modal -->
+    <div id="billing-panel" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6">
+      <div class="bg-secondary border border-cv-border rounded-2xl w-full max-w-[600px] max-h-[85vh] overflow-y-auto shadow-2xl shadow-black/40">
+        <div class="p-7 sm:p-9">
+          <div class="flex items-center justify-between mb-7">
+            <h2 class="text-2xl font-semibold text-cv-text">Billing & Usage</h2>
+            <button id="close-billing" class="text-cv-muted hover:text-cv-text p-2 rounded-lg hover:bg-cv-hover transition-colors text-2xl leading-none">&times;</button>
+          </div>
+          <div id="billing-summary" class="space-y-6">
+            <div class="bg-primary border border-cv-border rounded-xl p-6">
+              <div class="text-xs text-cv-muted uppercase tracking-wider mb-2">Total Spend</div>
+              <div id="billing-total-cost" class="text-4xl font-mono text-emerald-400 font-medium">$0.000000</div>
+              <div id="billing-total-tokens" class="text-sm text-cv-muted mt-2">0 tokens</div>
+            </div>
+            <div>
+              <div class="text-xs text-cv-muted uppercase tracking-wider font-semibold mb-3">Per Provider</div>
+              <div id="billing-providers" class="space-y-2.5"></div>
+            </div>
+            <div>
+              <div class="text-xs text-cv-muted uppercase tracking-wider font-semibold mb-3">Daily Usage (30 Days)</div>
+              <div id="billing-daily"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

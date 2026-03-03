@@ -2,10 +2,11 @@ from pydantic import BaseModel
 
 
 class ContentBlock(BaseModel):
-    type: str  # "markdown" | "code" | "json" | "table" | "callout"
+    type: str  # "markdown" | "code" | "json" | "table" | "callout" | "image_group"
     content: str
     language: str | None = None
     title: str | None = None
+    images: list[dict] | None = None  # for image_group: [{url, provider, alt}]
 
 
 class Citation(BaseModel):

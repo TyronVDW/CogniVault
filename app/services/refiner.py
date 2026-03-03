@@ -54,7 +54,8 @@ You MUST respond with valid JSON matching this EXACT schema — no markdown fenc
   ]
 }
 
-Content block types: markdown, code, json, table, callout."""
+Content block types: markdown, code, json, table, callout.
+Note: image_group blocks are handled separately by the system — do NOT generate image_group blocks yourself."""
 
 
 def _build_user_message(

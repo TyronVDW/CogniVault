@@ -9,15 +9,15 @@
     tailwind.config = {
       theme: {
         fontSize: {
-          'xs':  ['18px', { lineHeight: '26px' }],
-          'sm':  ['21px', { lineHeight: '30px' }],
-          'base':['24px', { lineHeight: '36px' }],
-          'lg':  ['27px', { lineHeight: '38px' }],
-          'xl':  ['30px', { lineHeight: '40px' }],
-          '2xl': ['36px', { lineHeight: '44px' }],
-          '3xl': ['45px', { lineHeight: '52px' }],
-          '4xl': ['54px', { lineHeight: '60px' }],
-          '5xl': ['72px', { lineHeight: '1' }],
+          'xs':  ['14px', { lineHeight: '21px' }],
+          'sm':  ['17px', { lineHeight: '24px' }],
+          'base':['19px', { lineHeight: '29px' }],
+          'lg':  ['22px', { lineHeight: '30px' }],
+          'xl':  ['24px', { lineHeight: '32px' }],
+          '2xl': ['29px', { lineHeight: '35px' }],
+          '3xl': ['36px', { lineHeight: '42px' }],
+          '4xl': ['43px', { lineHeight: '48px' }],
+          '5xl': ['58px', { lineHeight: '1' }],
         },
         extend: {
           colors: {
@@ -67,7 +67,7 @@
     .prose pre { margin: 12px 0; }
     .prose pre code { background: none; padding: 0; border-radius: 0; font-size: 0.85em; }
     .prose table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-    .prose th, .prose td { border: 1px solid #2a2a2a; padding: 10px 14px; text-align: left; font-size: 23px; }
+    .prose th, .prose td { border: 1px solid #2a2a2a; padding: 10px 14px; text-align: left; font-size: 18px; }
     .prose th { background: #181818; font-weight: 500; }
     .prose blockquote { border-left: 3px solid #e07a2f; padding-left: 16px; color: #a0a0a0; margin: 12px 0; }
     .prose h1, .prose h2, .prose h3 { color: #e8e8e8; font-weight: 600; }
@@ -166,11 +166,11 @@
 
       <!-- New Chat + Search -->
       <div class="p-5 border-b border-cv-border">
-        <button id="new-chat-btn" class="w-full bg-accent hover:bg-accent-hover text-white text-[23px] font-medium py-3 rounded-lg transition-colors active:scale-[0.98]">
+        <button id="new-chat-btn" class="w-full bg-accent hover:bg-accent-hover text-white text-[18px] font-medium py-3 rounded-lg transition-colors active:scale-[0.98]">
           + New Chat
         </button>
         <input id="search-input" type="text" placeholder="Search chats..."
-               class="mt-3 w-full bg-primary border border-cv-border rounded-lg px-4 py-2.5 text-[23px] text-cv-text placeholder-cv-muted focus:outline-none focus:border-accent-border transition-colors">
+               class="mt-3 w-full bg-primary border border-cv-border rounded-lg px-4 py-2.5 text-[18px] text-cv-text placeholder-cv-muted focus:outline-none focus:border-accent-border transition-colors">
         <div id="search-results" class="hidden mt-2 max-h-[240px] overflow-y-auto bg-tertiary border border-cv-border rounded-lg p-1.5"></div>
       </div>
 

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from datetime import datetime, timezone
@@ -15,7 +16,8 @@ from app.db.session import get_session
 from app.schemas.provider import MessageItem, ProviderRequest
 from app.services.evidence import chunk_text, store_chunks
 from app.services.file_processor import extract_file_content
-from app.services.orchestrator import fan_out
+from app.services.image_store import persist_image
+from app.services.orchestrator import fan_out, image_fan_out, is_image_request
 from app.services.refiner import refine
 from app.services.retrieval import keyword_retrieve
 
@@ -162,7 +164,39 @@ async def chat(
                 max_tokens=4096,
                 temperature=0.7,
             )
-            responses = await fan_out(pool.get_enabled_providers(), provider_request)
+
+            # Run text + image generation in parallel if image request detected
+            want_images = is_image_request(message)
+            if want_images:
+                yield _sse("status", {"message": "Generating images..."})
+                text_task = fan_out(pool.get_enabled_providers(), provider_request)
+                image_task = image_fan_out(pool.get_enabled_providers(), message)
+                responses, image_responses = await asyncio.gather(text_task, image_task)
+            else:
+                responses = await fan_out(pool.get_enabled_providers(), provider_request)
+                image_responses = []
+
+            # Persist generated images locally
+            generated_images = []
+            for img_resp in image_responses:
+                if img_resp.status != "success":
+                    logger.warning(
+                        "Image gen failed for %s: %s", img_resp.provider, img_resp.error,
+                    )
+                    continue
+                for raw_img in img_resp.raw_images:
+                    local_url = await persist_image(raw_img, settings.data_dir)
+                    if local_url:
+                        generated_images.append({
+                            "url": local_url,
+                            "provider": img_resp.provider,
+                            "model": img_resp.model,
+                            "alt": raw_img.revised_prompt or message,
+                        })
+                if img_resp.estimated_cost_usd:
+                    message_cost_images = img_resp.estimated_cost_usd
+                else:
+                    message_cost_images = 0.0
 
             # Send provider status events
             message_cost = 0.0
@@ -181,6 +215,23 @@ async def chat(
                     "preview": r.content[:200] if r.content else "",
                     "error": r.error,
                 })
+            # Add image generation costs
+            for img_resp in image_responses:
+                if img_resp.estimated_cost_usd:
+                    message_cost += img_resp.estimated_cost_usd
+                if img_resp.status == "success" and img_resp.raw_images:
+                    yield _sse("provider_done", {
+                        "provider": img_resp.provider,
+                        "model": img_resp.model,
+                        "status": "success",
+                        "latency_ms": round(img_resp.latency_ms, 1),
+                        "token_count": 0,
+                        "input_tokens": 0,
+                        "output_tokens": 0,
+                        "estimated_cost_usd": img_resp.estimated_cost_usd,
+                        "preview": f"Generated {len(img_resp.raw_images)} image(s)",
+                        "error": None,
+                    })
 
             # --- Refine ---
             yield _sse("refining", {"text": "Refining with the real man Opus 4.6", "emoji": "\u2757"})
@@ -250,9 +301,20 @@ async def chat(
                     message_id=assistant_msg.id,
                 )
 
+            # Append image_group block if images were generated
+            if generated_images:
+                from app.schemas.chat import ContentBlock
+                image_block = ContentBlock(
+                    type="image_group",
+                    content=f"Generated {len(generated_images)} image(s)",
+                    title="Generated Images",
+                    images=generated_images,
+                )
+                refined.content_blocks.append(image_block)
+
             # Update assistant message content
             assistant_msg.content = refined.final_answer
-            # Save refined run
+            # Save refined run (includes image_group block)
             rr = RefinedRun(
                 message_id=assistant_msg.id,
                 refiner_provider=pool._settings.refiner_provider if refiner_provider else "none",
@@ -284,10 +346,12 @@ async def chat(
                     "type": block.type,
                     "language": block.language,
                     "title": block.title,
+                    "images": block.images,
                 })
-                chunk_size = 12
-                for i in range(0, len(block.content), chunk_size):
-                    yield _sse("token", {"text": block.content[i:i + chunk_size]})
+                if block.content:
+                    chunk_size = 12
+                    for i in range(0, len(block.content), chunk_size):
+                        yield _sse("token", {"text": block.content[i:i + chunk_size]})
                 yield _sse("content_block_end", {})
 
             yield _sse("refined", json.loads(refined.model_dump_json()))

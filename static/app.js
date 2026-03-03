@@ -48,7 +48,7 @@ async function loadProjects() {
 function renderProjectList() {
   const el = $("project-list");
   el.innerHTML = state.projects.map(p => `
-    <div class="px-3.5 py-2.5 rounded-lg cursor-pointer text-[23px] truncate transition-colors
+    <div class="px-3.5 py-2.5 rounded-lg cursor-pointer text-[18px] truncate transition-colors
                 ${p.id === state.currentProjectId
                   ? 'bg-accent-subtle text-accent font-medium'
                   : 'text-cv-text-secondary hover:bg-cv-hover hover:text-cv-text'}"
@@ -105,7 +105,7 @@ function renderThreadList() {
                   ? 'bg-cv-active text-cv-text'
                   : 'text-cv-text-secondary hover:bg-cv-hover hover:text-cv-text'}"
          data-thread-id="${t.id}">
-      <div class="text-[23px] truncate leading-snug">${esc(t.title || "Untitled")}</div>
+      <div class="text-[18px] truncate leading-snug">${esc(t.title || "Untitled")}</div>
       <div class="text-sm text-cv-muted mt-0.5">${t.message_count} messages</div>
     </div>
   `).join("");
@@ -190,7 +190,7 @@ function renderThreadHistory(detail) {
 // ── Copy button ────────────────────────────────────────────────────
 function makeCopyBtn(getText) {
   const btn = document.createElement("button");
-  btn.className = "absolute top-2 right-2 z-10 bg-tertiary border border-cv-border rounded-md px-2 py-1 text-[17px] text-cv-muted flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-cv-active hover:text-cv-text-secondary cursor-pointer";
+  btn.className = "absolute top-2 right-2 z-10 bg-tertiary border border-cv-border rounded-md px-2 py-1 text-[14px] text-cv-muted flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-cv-active hover:text-cv-text-secondary cursor-pointer";
   btn.title = "Copy";
   btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg><span>Copy</span>`;
   btn.onclick = async (e) => {
@@ -258,6 +258,44 @@ function renderContentBlock(block, bubble) {
   else if (block.type === "json") appendCode(block.content, "json", bubble);
   else if (block.type === "table") appendMarkdown(block.content, bubble);
   else if (block.type === "callout") appendCallout(block.content, block.title, bubble);
+  else if (block.type === "image_group") appendImageGroup(block.images, block.title, bubble);
+}
+
+function appendImageGroup(images, title, container) {
+  if (!images || !images.length) return;
+  const wrapper = document.createElement("div");
+  wrapper.className = "my-4";
+  if (title) {
+    wrapper.innerHTML = `<div class="text-sm font-semibold text-cv-text mb-3 uppercase tracking-wider">${esc(title)}</div>`;
+  }
+  const cols = images.length === 1 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2";
+  const grid = document.createElement("div");
+  grid.className = `grid ${cols} gap-4`;
+  for (const img of images) {
+    const displayName = PROVIDER_DISPLAY[img.provider] || img.provider;
+    const card = document.createElement("div");
+    card.className = "relative group rounded-xl overflow-hidden border border-cv-border bg-primary";
+    const imgEl = document.createElement("img");
+    imgEl.src = img.url;
+    imgEl.alt = img.alt || displayName;
+    imgEl.loading = "lazy";
+    imgEl.className = "w-full h-auto cursor-pointer hover:opacity-90 transition-opacity";
+    imgEl.onclick = () => window.open(img.url, "_blank");
+    imgEl.onerror = () => {
+      imgEl.replaceWith(Object.assign(document.createElement("div"), {
+        className: "flex items-center justify-center h-48 text-cv-muted text-sm",
+        textContent: "Image failed to load",
+      }));
+    };
+    card.appendChild(imgEl);
+    const badge = document.createElement("div");
+    badge.className = "absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-3 py-2.5 flex items-center justify-between";
+    badge.innerHTML = `<span class="text-xs text-white/90 font-medium">${esc(displayName)}</span><span class="text-xs text-white/60">${esc(img.model || "")}</span>`;
+    card.appendChild(badge);
+    grid.appendChild(card);
+  }
+  wrapper.appendChild(grid);
+  container.appendChild(wrapper);
 }
 
 function appendMarkdown(md, container) {
@@ -289,8 +327,8 @@ function appendCallout(content, title, container) {
   const div = document.createElement("div");
   const isError = title && title.toLowerCase().includes("error");
   div.className = `border-l-[3px] rounded-r-lg p-4 ${isError ? 'border-red-400 bg-red-400/[0.06]' : 'border-accent bg-accent-subtle'}`;
-  div.innerHTML = `${title ? `<div class="font-semibold text-cv-text text-[23px] mb-1.5">${esc(title)}</div>` : ""}
-    <div class="text-[23px] text-cv-text-secondary leading-relaxed">${esc(content)}</div>`;
+  div.innerHTML = `${title ? `<div class="font-semibold text-cv-text text-[18px] mb-1.5">${esc(title)}</div>` : ""}
+    <div class="text-[18px] text-cv-text-secondary leading-relaxed">${esc(content)}</div>`;
   container.appendChild(div);
 }
 
@@ -301,7 +339,7 @@ function renderCitations(citations, container) {
   div.className = "mt-4 pt-4 border-t border-cv-border";
   div.innerHTML = `<div class="text-xs font-semibold text-cv-muted uppercase tracking-wider mb-3">Sources & Citations</div>` +
     citations.map(c => `
-      <div class="mb-3 text-[23px]">
+      <div class="mb-3 text-[18px]">
         <div class="flex items-start gap-2.5">
           <span class="confidence-${c.confidence} text-xs shrink-0 mt-0.5">[${c.confidence}]</span>
           <span class="text-cv-text-secondary leading-relaxed">${esc(c.claim)}</span>
@@ -441,7 +479,7 @@ async function sendMessage() {
             const costStr = evt.data.estimated_cost_usd != null ? `$${evt.data.estimated_cost_usd.toFixed(6)}` : "\u2014";
             card.innerHTML = `
               <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[23px] font-medium text-cv-text">${esc(evt.data.provider)}</span>
+                <span class="text-[18px] font-medium text-cv-text">${esc(evt.data.provider)}</span>
                 <span class="${evt.data.status === 'success' ? 'text-emerald-400' : 'text-red-400'} text-sm font-semibold">${evt.data.status === 'success' ? '\u2713' : '\u2717'}</span>
               </div>
               <div class="text-sm text-cv-muted">${esc(evt.data.model)}</div>
@@ -466,7 +504,12 @@ async function sendMessage() {
             }
             currentBlockType = evt.data.type;
             blockText = "";
-            if (currentBlockType === "code" || currentBlockType === "json") {
+            if (currentBlockType === "image_group") {
+              // Render images immediately — no token streaming needed
+              appendImageGroup(evt.data.images || [], evt.data.title, bubble);
+              currentBlockEl = null;
+              scrollToBottom();
+            } else if (currentBlockType === "code" || currentBlockType === "json") {
               const wrapper = document.createElement("div");
               wrapper.className = "rounded-xl overflow-hidden border border-cv-border bg-[#0d0d0d] my-3";
               const lang = evt.data.language || "plaintext";
@@ -485,10 +528,10 @@ async function sendMessage() {
               const div = document.createElement("div");
               div.className = "border-l-[3px] border-accent bg-accent-subtle rounded-r-lg p-5";
               if (evt.data.title) {
-                div.innerHTML = `<div class="font-semibold text-cv-text text-[23px] mb-1.5">${esc(evt.data.title)}</div>`;
+                div.innerHTML = `<div class="font-semibold text-cv-text text-[18px] mb-1.5">${esc(evt.data.title)}</div>`;
               }
               const content = document.createElement("div");
-              content.className = "text-[23px] text-cv-text-secondary leading-relaxed";
+              content.className = "text-[18px] text-cv-text-secondary leading-relaxed";
               div.appendChild(content);
               bubble.appendChild(div);
               currentBlockEl = content;
@@ -536,7 +579,7 @@ async function sendMessage() {
             if (data.citations?.length) {
               const chunks = [...new Set(data.citations.flatMap(c => c.supports))];
               $("evidence-panel").innerHTML += chunks.map(c =>
-                `<div class="bg-primary border border-cv-border rounded-lg p-2.5 text-[20px] text-cv-text-secondary"><code class="text-accent text-xs">${esc(c)}</code></div>`
+                `<div class="bg-primary border border-cv-border rounded-lg p-2.5 text-[16px] text-cv-text-secondary"><code class="text-accent text-xs">${esc(c)}</code></div>`
               ).join("");
             }
             break;
@@ -644,7 +687,7 @@ function setupSearch() {
       } else {
         el.innerHTML = data.hits.map(h => `
           <div class="p-3 rounded-lg hover:bg-cv-hover cursor-pointer transition-colors" data-thread-id="${h.thread_id}">
-            <div class="text-cv-text text-[23px] truncate">${esc(h.thread_title)}</div>
+            <div class="text-cv-text text-[18px] truncate">${esc(h.thread_title)}</div>
             <div class="text-sm text-cv-muted mt-1 line-clamp-2">${h.snippet}</div>
           </div>
         `).join("");
@@ -676,7 +719,7 @@ function renderFilePreview() {
   if (!state.files.length) { el.classList.add("hidden"); return; }
   el.classList.remove("hidden");
   el.innerHTML = state.files.map((f, i) => `
-    <span class="inline-flex items-center gap-1.5 bg-accent-subtle border border-accent-border rounded-lg px-2.5 py-1 text-[20px] text-cv-text-secondary">
+    <span class="inline-flex items-center gap-1.5 bg-accent-subtle border border-accent-border rounded-lg px-2.5 py-1 text-[16px] text-cv-text-secondary">
       ${esc(f.name)}
       <button class="text-cv-muted hover:text-red-400 transition-colors text-sm leading-none" data-file-idx="${i}">&times;</button>
     </span>
@@ -764,8 +807,8 @@ async function openBilling() {
       provEl.innerHTML = Object.entries(providers).map(([name, p]) => `
         <div class="bg-primary border border-cv-border rounded-xl p-4">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[23px] font-medium text-cv-text">${esc(name)}</span>
-            <span class="text-[23px] font-mono text-emerald-400">$${p.total_cost_usd.toFixed(6)}</span>
+            <span class="text-[18px] font-medium text-cv-text">${esc(name)}</span>
+            <span class="text-[18px] font-mono text-emerald-400">$${p.total_cost_usd.toFixed(6)}</span>
           </div>
           <div class="text-sm text-cv-muted">
             ${p.total_calls} calls  |  ${p.total_tokens.toLocaleString()} tokens
@@ -834,7 +877,7 @@ async function openResponsesModal(messageId) {
           <div class="px-5 py-4 max-h-[400px] overflow-y-auto">
             ${isError
               ? `<div class="text-red-400/80 text-sm">Provider returned an error.</div>`
-              : `<div class="prose text-[23px] text-cv-text-secondary leading-relaxed">${marked.parse(run.raw_text || "")}</div>`
+              : `<div class="prose text-[18px] text-cv-text-secondary leading-relaxed">${marked.parse(run.raw_text || "")}</div>`
             }
           </div>
         </div>

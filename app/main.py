@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import get_settings
 from app.db.engine import engine
 from app.db.init_db import init_db
-from app.routes import api, billing, chat, projects, search, sse, upload
+from app.routes import api, billing, chat, images, projects, search, sse, upload
 from app.services.provider_pool import ProviderPool
 from app.utils.logging import setup_logging
 
@@ -22,6 +22,7 @@ async def lifespan(app: FastAPI):
     # Ensure data directories
     Path(settings.data_dir).mkdir(parents=True, exist_ok=True)
     Path(settings.data_dir, "uploads").mkdir(parents=True, exist_ok=True)
+    Path(settings.data_dir, "images").mkdir(parents=True, exist_ok=True)
 
     # Initialize database
     await init_db(engine)
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
     app.include_router(projects.router)
     app.include_router(search.router)
     app.include_router(billing.router)
+    app.include_router(images.router)
 
     static_dir = Path(__file__).resolve().parent.parent / "static"
     app.mount("/", StaticFiles(directory=str(static_dir), html=True), name="static")

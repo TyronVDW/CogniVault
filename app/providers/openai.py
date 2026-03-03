@@ -5,7 +5,7 @@ from typing import AsyncIterator
 import httpx
 
 from app.providers.base import AIProvider
-from app.schemas.provider import ProviderRequest, ProviderResponse
+from app.schemas.provider import ImageGenerationResponse, ProviderRequest, ProviderResponse, RawImageData
 from app.services.cost_calculator import calculate_cost
 
 
@@ -95,6 +95,49 @@ class OpenAIProvider(AIProvider):
                     delta = chunk["choices"][0].get("delta", {}).get("content", "")
                     if delta:
                         yield delta
+
+    @property
+    def supports_image_generation(self) -> bool:
+        return True
+
+    async def generate_image(self, prompt: str) -> ImageGenerationResponse:
+        start = time.monotonic()
+        try:
+            resp = await self.client.post(
+                "/images/generations",
+                json={
+                    "model": "dall-e-3",
+                    "prompt": prompt,
+                    "n": 1,
+                    "size": "1024x1024",
+                },
+                timeout=120.0,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            images = [
+                RawImageData(
+                    url=item.get("url", ""),
+                    b64_json=item.get("b64_json", ""),
+                    revised_prompt=item.get("revised_prompt"),
+                )
+                for item in data.get("data", [])
+            ]
+            return ImageGenerationResponse(
+                provider=self.name,
+                model="dall-e-3",
+                raw_images=images,
+                latency_ms=(time.monotonic() - start) * 1000,
+                estimated_cost_usd=0.04 * len(images),
+            )
+        except Exception as e:
+            return ImageGenerationResponse(
+                provider=self.name,
+                model="dall-e-3",
+                latency_ms=(time.monotonic() - start) * 1000,
+                status="error",
+                error=str(e),
+            )
 
     async def close(self) -> None:
         await self.client.aclose()

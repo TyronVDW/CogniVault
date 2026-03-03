@@ -24,3 +24,19 @@ class ProviderResponse(BaseModel):
     estimated_cost_usd: float | None = None
     status: str = "success"
     error: str | None = None
+
+
+class RawImageData(BaseModel):
+    url: str = ""
+    b64_json: str = ""
+    revised_prompt: str | None = None
+
+
+class ImageGenerationResponse(BaseModel):
+    provider: str
+    model: str
+    raw_images: list[RawImageData] = []
+    latency_ms: float = 0
+    estimated_cost_usd: float | None = None
+    status: str = "success"
+    error: str | None = None
